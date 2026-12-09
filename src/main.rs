@@ -278,7 +278,8 @@ struct EventTargetArgs {
     events_dir: Option<PathBuf>,
     /// PUT events to this CalDAV server. The sink runs PROPFIND from
     /// this URL to find the user's schedule inbox and default
-    /// calendar; the server root is usually enough. May include a
+    /// calendar; the server root is usually enough. A calendar
+    /// collection URL files plain events into that calendar instead. May include a
     /// username (`https://user@host/`); the password (if any) comes
     /// from `--caldav-password-file` or the config file.
     #[arg(long)]
@@ -1673,7 +1674,7 @@ fn run() -> Result<()> {
             if explain {
                 print_explain(&extractors, &explain_buf);
             }
-            result
+            result.map(|_| ())
         }
         Command::ImapScan(args) => {
             let ImapScanArgs {
@@ -1793,6 +1794,7 @@ fn run() -> Result<()> {
                 watch,
                 cursor_file: cursor_file.as_ref(),
                 rescan,
+                move_to: &imap_scan::move_rules(&config.imap_move),
             })
         }
         Command::ImapAuth(args) => run_imap_auth(args, runtime.handle()),

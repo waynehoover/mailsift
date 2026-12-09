@@ -88,6 +88,13 @@ pub struct Config {
     /// the inner mail's own `Authentication-Results` header.
     #[serde(default)]
     pub trusted_forwarders: Vec<String>,
+    /// `imap-scan` only: move each message into a mailbox chosen by
+    /// what was filed from it, e.g. `parcel = "Packages"`. Keys are
+    /// artifact kinds; a message that produced several goes by the
+    /// first in `imap_scan::MOVE_PRIORITY`. Messages that produced
+    /// nothing stay put. Setting this opens the mailbox read-write.
+    #[serde(default)]
+    pub imap_move: std::collections::BTreeMap<crate::artifacts::Kind, String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -163,8 +170,9 @@ pub struct CaldavConfig {
     /// CalDAV server URL. The sink runs PROPFIND requests against this
     /// to discover the current user's principal, schedule inbox, and
     /// default calendar, so the server root (e.g.
-    /// `https://cal.example.org/`) is enough; pointing at a specific
-    /// collection works too.
+    /// `https://cal.example.org/`) is enough. If the URL is a calendar
+    /// collection, plain events are filed into it instead of the default
+    /// calendar.
     pub url: String,
     /// CalDAV username. Optional: when omitted (along with
     /// `password_file`), the sink uses Kerberos/Negotiate auth from the
