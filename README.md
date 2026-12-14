@@ -67,14 +67,9 @@ password_file = "/etc/mailsift/caldav.pass"
 The username may also be embedded in the URL's userinfo
 (`https://user@host/...`). Passwords in URLs are not accepted.
 
-Plain events go to the user's default calendar, found by discovery from
-the URL. If the URL is itself a calendar collection, they go into that
-calendar instead, so mailsift can keep its events in a calendar of their
-own. Scheduling requests (`METHOD:REQUEST`) go to the schedule inbox
-either way. Changing the URL doesn't move events filed before, and the
-dedup store won't send unchanged ones again: scan again with
-`--no-dedup` (plus `--rescan` for an `imap-scan --watch` that keeps
-its position) to copy them over.
+Plain events go to the user's default calendar, or into the URL itself
+when it is a calendar collection. Invitations (`METHOD:REQUEST`) go to
+the schedule inbox either way.
 
 ## Run
 
@@ -110,7 +105,9 @@ put, as does a message whose mailbox is the one being scanned. The
 mailbox is then opened read-write and the server must support `MOVE`
 (RFC 6851); `\Seen` is never set. `--dry-run` logs the moves
 instead, and `--no-move` scans read-only, for a one-off scan of
-another folder. A move the server refuses (say, a mailbox that doesn't
+another folder. `--extractor` implies `--no-move`: with only some
+extractors running, what they file isn't the whole of what a message
+is about. A move the server refuses (say, a mailbox that doesn't
 exist yet) is logged and not retried. Moved mail is out of reach of
 the changed-extractor backfill and `--rescan`, which only search the
 mailbox being scanned: scan the destination with `--no-move` for
@@ -272,7 +269,8 @@ Both scans share the milter's dedup store
 (`$XDG_STATE_HOME/mailsift/seen.db`), so scanning the same mail again
 only sends CalDAV the events that changed. Pass `--no-dedup` to send
 every event regardless, e.g. to restore ones that were edited or
-deleted on the server.
+deleted on the server, or to file them again after pointing a sink
+somewhere else: what was filed before is never moved.
 
 `--extractor NAME` restricts the run to one extractor; repeat it to
 select several. Unknown names are an error rather than a silently
